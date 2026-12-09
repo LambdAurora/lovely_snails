@@ -25,7 +25,7 @@ import net.minecraft.world.item.SpawnEggItem;
  */
 public class SnailSpawnEggItem extends SpawnEggItem {
 	public SnailSpawnEggItem(EntityType<? extends Mob> entityType, Item.Properties properties) {
-		this(properties.spawnEgg(entityType));
+		this(properties.spawns(entityType));
 	}
 
 	public SnailSpawnEggItem(Item.Properties properties) {
