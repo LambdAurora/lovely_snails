@@ -77,16 +77,7 @@ public class SnailScreenHandler extends AbstractContainerMenu implements SnailCo
 			}
 		}
 
-		// Player inventory.
-		for (int row = 0; row < 3; ++row) {
-			for (int column = 0; column < 9; ++column) {
-				this.addSlot(new Slot(playerInventory, column + row * 9 + 9, 27 + column * 18, 102 + row * 18 + -18));
-			}
-		}
-
-		for (int column = 0; column < 9; ++column) {
-			this.addSlot(new Slot(playerInventory, column, 27 + column * 18, 142));
-		}
+		this.addStandardInventorySlots(playerInventory, 27, 84);
 	}
 
 	/**
@@ -343,8 +334,8 @@ public class SnailScreenHandler extends AbstractContainerMenu implements SnailCo
 	}
 
 	private class SnailSlot extends Slot {
-		public SnailSlot(Container inventory, int index, int x, int y) {
-			super(inventory, index, x, y);
+		public SnailSlot(Container inventory, int index, int x, int y, Slot.Section section) {
+			super(inventory, index, x, y, section);
 		}
 
 		@Override
@@ -363,7 +354,7 @@ public class SnailScreenHandler extends AbstractContainerMenu implements SnailCo
 
 	private class SaddleSlot extends SnailSlot {
 		public SaddleSlot(Container inventory, int index, int x, int y) {
-			super(inventory, index, x, y);
+			super(inventory, index, x, y, Section.EQUIPMENT);
 		}
 
 		@Override
@@ -379,7 +370,7 @@ public class SnailScreenHandler extends AbstractContainerMenu implements SnailCo
 
 	private class DecorSlot extends SnailSlot {
 		public DecorSlot(Container inventory, int index, int x, int y) {
-			super(inventory, index, x, y);
+			super(inventory, index, x, y, Section.EQUIPMENT);
 		}
 
 		@Override
@@ -402,7 +393,7 @@ public class SnailScreenHandler extends AbstractContainerMenu implements SnailCo
 		private final int storagePage;
 
 		public ChestSlot(Container inventory, int index, int x, int y, int storagePage) {
-			super(inventory, index, x, y);
+			super(inventory, index, x, y, Section.EQUIPMENT);
 			this.storagePage = storagePage;
 		}
 
@@ -431,7 +422,7 @@ public class SnailScreenHandler extends AbstractContainerMenu implements SnailCo
 		private final int storagePage;
 
 		public StorageSlot(Container inventory, int index, int x, int y, int storagePage) {
-			super(inventory, index, x, y);
+			super(inventory, index, x, y, Section.CONTAINER);
 			this.storagePage = storagePage;
 		}
 

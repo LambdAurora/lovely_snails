@@ -19,13 +19,15 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -63,8 +65,6 @@ public class SnailInventoryScreen extends AbstractContainerScreen<SnailScreenHan
 			),
 	};
 	private final SnailEntity entity;
-	private float mouseX;
-	private float mouseY;
 	private EnderChestButton enderChestButton;
 	private final PageButton[] pageButtons = new PageButton[3];
 
@@ -91,7 +91,6 @@ public class SnailInventoryScreen extends AbstractContainerScreen<SnailScreenHan
 
 	@Override
 	protected void init() {
-		super.init();
 		this.clearListeners();
 
 		int x = (this.width - this.imageWidth) / 2;
@@ -106,6 +105,8 @@ public class SnailInventoryScreen extends AbstractContainerScreen<SnailScreenHan
 			this.getMenu().getInventory().addListener(this.pageButtons[page]);
 			this.getMenu().addPageChangeListener(this.pageButtons[page]);
 		}
+
+		super.init();
 	}
 
 	@Override
@@ -137,12 +138,12 @@ public class SnailInventoryScreen extends AbstractContainerScreen<SnailScreenHan
 		int y = (this.height - this.imageHeight) / 2;
 		if (mouseX > x + 98 && mouseY > y + 17 && mouseX <= x + 98 + 5 * 18 && mouseY <= y + 17 + 54) {
 			int oldPage = this.getMenu().getCurrentStoragePage();
-			int newPage = Mth.clamp(oldPage + (amountY > 0 ? -1 : 1), 0, 2);
+			int newPage = Math.clamp(oldPage + (amountY > 0 ? -1 : 1), 0, 2);
 			if (oldPage == newPage)
 				return true;
 
 			if (!this.getMenu().hasChest(newPage)) {
-				int otherNewPage = Mth.clamp(newPage + (amountY > 0 ? -1 : 1), 0, 2);
+				int otherNewPage = Math.clamp(newPage + (amountY > 0 ? -1 : 1), 0, 2);
 				if (newPage == otherNewPage || !this.getMenu().hasChest(otherNewPage))
 					return true;
 
@@ -158,43 +159,35 @@ public class SnailInventoryScreen extends AbstractContainerScreen<SnailScreenHan
 	/* Rendering */
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		int x = (this.width - this.imageWidth) / 2;
 		int y = (this.height - this.imageHeight) / 2;
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
 		if (this.entity.canUseSlot(EquipmentSlot.SADDLE)) {
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 7 + 18, y + 35 - 18, 18, this.imageHeight + 54, 18, 18, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + 7 + 18, y + 35 - 18, 18, this.imageHeight + 54, 18, 18, 256, 256);
 		}
 
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 7 + 18, y + 35, 36, this.imageHeight + 54, 18, 18, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + 7 + 18, y + 35, 36, this.imageHeight + 54, 18, 18, 256, 256);
 
 		if (!this.entity.isBaby()) {
 			for (int row = y + 17; row <= y + 35 + 18; row += 18) {
-				graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 7, row, 54, this.imageHeight + 54, 18, 18, 256, 256);
+				graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + 7, row, 54, this.imageHeight + 54, 18, 18, 256, 256);
 			}
 		}
 
 		if (this.getMenu().hasChests()) {
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x + 98, y + 17, 0, this.imageHeight, 5 * 18, 54, 256, 256);
+			graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x + 98, y + 17, 0, this.imageHeight, 5 * 18, 54, 256, 256);
 		}
 
-		InventoryScreen.extractEntityInInventoryFollowsMouse(
+		EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
 				graphics,
 				x + 40, y + 8,
 				x + 100, y + 70,
 				17, 0.35f,
-				this.mouseX, this.mouseY,
 				this.entity
 		);
-	}
-
-	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		this.mouseX = mouseX;
-		this.mouseY = mouseY;
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
-		this.extractTooltip(graphics, mouseX, mouseY);
 	}
 
 	private class EnderChestButton extends ImageButton implements SnailContainer.Listener {
@@ -211,7 +204,7 @@ public class SnailInventoryScreen extends AbstractContainerScreen<SnailScreenHan
 		@Override
 		public void playDownSound(SoundManager soundManager) {
 			var snail = SnailInventoryScreen.this.getMenu().snail();
-			soundManager.play(SimpleSoundInstance.forUI(SoundEvents.ENDER_CHEST_OPEN, snail.getRandom().nextFloat() * .1f + .9f, .5f));
+			soundManager.play(SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.ENDER_CHEST_OPEN), snail.getRandom().nextFloat() * .1f + .9f, .5f));
 		}
 
 		@Override
