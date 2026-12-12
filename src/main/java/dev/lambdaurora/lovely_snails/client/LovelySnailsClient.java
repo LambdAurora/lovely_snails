@@ -17,6 +17,7 @@ import dev.lambdaurora.lovely_snails.network.SnailSetStoragePagePayload;
 import dev.lambdaurora.lovely_snails.registry.LovelySnailsRegistry;
 import dev.lambdaurora.lovely_snails.screen.SnailScreenHandler;
 import dev.yumi.mc.core.api.ModContainer;
+import dev.yumi.mc.core.api.entrypoint.client.ClientModBootstrapInitializer;
 import dev.yumi.mc.core.api.entrypoint.client.ClientModInitializer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -33,23 +34,28 @@ import net.minecraft.core.WritableRegistry;
  * Represents the Lovely Snails client mod.
  *
  * @author LambdAurora
- * @version 1.3.0
+ * @version 1.4.1
  * @since 1.0.0
  */
 @Environment(EnvType.CLIENT)
-public class LovelySnailsClient implements ClientModInitializer {
+public class LovelySnailsClient implements ClientModInitializer, ClientModBootstrapInitializer {
 	public static final ModelLayerLocation SNAIL_MODEL_LAYER = new ModelLayerLocation(LovelySnails.id("snail"), "main");
 	public static final ModelLayerLocation SNAIL_SADDLE_MODEL_LAYER = new ModelLayerLocation(LovelySnails.id("snail"), "saddle");
 	public static final ModelLayerLocation SNAIL_DECOR_MODEL_LAYER = new ModelLayerLocation(LovelySnails.id("snail"), "decor");
 
+	public static final LovelySnailsClient INSTANCE = new LovelySnailsClient();
+
+	@Override
+	public void onBootstrapClient(ModContainer mod) {
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, LovelySnailsRegistry.SNAIL_ENTITY_TYPE, SnailEntityRenderer::new);
+		MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, LovelySnailsRegistry.SNAIL_SCREEN_HANDLER_TYPE, SnailInventoryScreen::new);
+	}
+
 	@Override
 	public void onInitializeClient(ModContainer mod) {
-		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, LovelySnailsRegistry.SNAIL_ENTITY_TYPE, SnailEntityRenderer::new);
 		ModelLayerRegistry.registerModelLayer(SNAIL_MODEL_LAYER, () -> SnailModel.model(CubeDeformation.NONE));
 		ModelLayerRegistry.registerModelLayer(SNAIL_SADDLE_MODEL_LAYER, () -> SnailModel.model(new CubeDeformation(0.5f)));
 		ModelLayerRegistry.registerModelLayer(SNAIL_DECOR_MODEL_LAYER, () -> SnailModel.model(new CubeDeformation(0.25f)));
-
-		MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?,?>>) BuiltInClientRegistries.MENU_SCREEN, LovelySnailsRegistry.SNAIL_SCREEN_HANDLER_TYPE, SnailInventoryScreen::new);
 
 		ClientPlayNetworking.registerGlobalReceiver(SnailSetStoragePagePayload.TYPE,
 				(payload, context) -> {

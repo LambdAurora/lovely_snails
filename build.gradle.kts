@@ -53,6 +53,7 @@ lambdamcdev {
 	manifests {
 		fmj {
 			val sourcesLink = "https://github.com/LambdAurora/lovely_snails"
+			val clientEntrypoint = "dev.lambdaurora.lovely_snails.client.LovelySnailsClient::INSTANCE"
 
 			withDescription(project.property("mod_description") as String)
 			withAuthors("LambdAurora")
@@ -66,7 +67,8 @@ lambdamcdev {
 			withIcon("assets/${namespace.get()}/icon.png")
 			withEnvironment("*")
 			withEntrypoints("yumi:init", "dev.lambdaurora.lovely_snails.LovelySnails")
-			withEntrypoints("yumi:client_init", "dev.lambdaurora.lovely_snails.client.LovelySnailsClient")
+			withEntrypoints("yumi:client_bootstrap", clientEntrypoint)
+			withEntrypoints("yumi:client_init", clientEntrypoint)
 			withAccessWidener("${namespace.get()}.classtweaker")
 			withMixins("${namespace.get()}.mixins.json")
 			withDepend("fabricloader", ">=${libs.versions.fabric.loader.get()}")

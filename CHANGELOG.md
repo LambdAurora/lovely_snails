@@ -109,3 +109,7 @@
 
 - Updated to Minecraft 26.3 ([#27](https://github.com/LambdAurora/lovely_snails/pull/27)).
   - Snails now spawn in Dappled Forests.
+
+### 1.4.1
+
+- Updated to Minecraft 26.3 ([#28](https://github.com/LambdAurora/lovely_snails/pull/28)).
